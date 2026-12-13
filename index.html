@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>IPTV Player</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <style>
@@ -13,65 +13,28 @@
     }
     html, body {
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: #000;
     }
-    #stage {
+    video {
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
-      height: 100vh;
-      background: #000;
-      overflow: hidden;
-    }
-    #stage.rotated {
-      width: 100vh;
-      height: 100vw;
-      top: 0;
-      left: 100vw;
-      transform: rotate(90deg);
-      transform-origin: top left;
-    }
-    video {
-      width: 100%;
-      height: 100%;
+      height: 100dvh;
       object-fit: contain;
       display: block;
       background: #000;
     }
-    #rotBtn {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      z-index: 9999;
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(0, 0, 0, 0.72);
-      color: #fff;
-      font-size: 18px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
-  <div id="stage">
-    <video id="video" controls playsinline></video>
-  </div>
-  <button id="rotBtn" type="button" title="Rotate Fullscreen">↻</button>
+  <video id="video" controls playsinline></video>
 
   <script>
     const STREAM_URL = "https://d1rc86nwwc9fag.cloudfront.net/260723/smil:zeebangla.smil/chunklist_b2628000.m3u8";
-    const stage = document.getElementById("stage");
     const video = document.getElementById("video");
-    const rotBtn = document.getElementById("rotBtn");
 
     if (Hls.isSupported()) {
       const hls = new Hls({ liveSyncDuration: 3 });
@@ -86,22 +49,6 @@
         video.play().catch(() => {});
       });
     }
-
-    let isRotated = false;
-
-    rotBtn.addEventListener("click", async () => {
-      isRotated = !isRotated;
-      stage.classList.toggle("rotated", isRotated);
-      rotBtn.textContent = isRotated ? "✕" : "↻";
-
-      try {
-        if (isRotated && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-        } else if (!isRotated && document.fullscreenElement && document.exitFullscreen) {
-          await document.exitFullscreen();
-        }
-      } catch (_) {}
-    });
   </script>
 </body>
 </html>
