@@ -17,21 +17,49 @@
       overflow: hidden;
       background: #000;
     }
-    video {
+    #playerWrap {
+      position: relative;
       width: 100vw;
       height: 100vh;
+      background: #000;
+    }
+    video {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       display: block;
       background: #000;
     }
+    #fsBtn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #playerWrap:fullscreen #fsBtn,
+    #playerWrap:-webkit-full-screen #fsBtn {
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body>
-  <video id="video" controls playsinline></video>
+  <div id="playerWrap">
+    <button id="fsBtn" type="button">Fullscreen</button>
+    <video id="video" controls playsinline></video>
+  </div>
 
   <script>
     const STREAM_URL = "https://d1rc86nwwc9fag.cloudfront.net/260723/smil:zeebangla.smil/chunklist_b2628000.m3u8";
+    const playerWrap = document.getElementById("playerWrap");
     const video = document.getElementById("video");
+    const fsBtn = document.getElementById("fsBtn");
 
     if (Hls.isSupported()) {
       const hls = new Hls({ liveSyncDuration: 3 });
@@ -46,6 +74,34 @@
         video.play().catch(() => {});
       });
     }
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    async function toggleFullscreen() {
+      if (!getFullscreenElement()) {
+        if (playerWrap.requestFullscreen) {
+          await playerWrap.requestFullscreen().catch(() => {});
+        } else if (playerWrap.webkitRequestFullscreen) {
+          playerWrap.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+
+    function updateFsLabel() {
+      fsBtn.textContent = getFullscreenElement() ? "Exit Fullscreen" : "Fullscreen";
+    }
+
+    fsBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", updateFsLabel);
+    document.addEventListener("webkitfullscreenchange", updateFsLabel);
   </script>
 </body>
 </html>
