@@ -3,7 +3,9 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 <title>Live IP TV - RUHAN</title>
 
@@ -22,33 +24,36 @@ html, body {
 }
 
 #playerWrapper {
-  position: fixed;
-  inset: 0;
+  position: relative;
   width: 100%;
-  height: 100%;
   height: 100dvh;
   background: #000;
   overflow: hidden;
 }
+
+/* VIDEO PLAYER */
 
 #tvFrame {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
+  border: none;
   display: block;
   background: #000;
+  z-index: 1;
 }
 
 /* RUHAN WATERMARK */
 
 #ruhanTag {
-  position: fixed;
+  position: absolute;
   right: 8%;
   bottom: 8%;
 
-  z-index: 2147483647;
+  z-index: 10;
+
+  display: none;
 
   font-family: Arial, sans-serif;
   font-size: 20px;
@@ -61,14 +66,24 @@ html, body {
   animation: ruhanRGB 3s linear infinite;
 }
 
+/* LANDSCAPE */
+
+@media screen and (orientation: landscape) {
+  #ruhanTag {
+    display: block;
+  }
+}
+
+/* RGB EFFECT */
+
 @keyframes ruhanRGB {
   0% {
-    color: red;
+    color: #ff0000;
     text-shadow: 0 0 8px red, 0 0 20px red;
   }
 
   33% {
-    color: lime;
+    color: #00ff00;
     text-shadow: 0 0 8px lime, 0 0 20px lime;
   }
 
@@ -78,10 +93,50 @@ html, body {
   }
 
   100% {
-    color: red;
+    color: #ff0000;
     text-shadow: 0 0 8px red, 0 0 20px red;
   }
 }
+
+/* CUSTOM FULLSCREEN BUTTON */
+
+#fullBtn {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+
+  z-index: 20;
+
+  padding: 10px 15px;
+
+  border: 1px solid #00ffcc;
+  border-radius: 8px;
+
+  background: rgba(0,0,0,0.8);
+  color: #00ffcc;
+
+  font-size: 13px;
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+/* FULLSCREEN MODE */
+
+#playerWrapper:fullscreen {
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+#playerWrapper:fullscreen #ruhanTag {
+  display: block;
+}
+
+#playerWrapper:fullscreen #fullBtn {
+  display: none;
+}
+
 </style>
 </head>
 
@@ -89,17 +144,60 @@ html, body {
 
 <div id="playerWrapper">
 
+  <!-- IPTV PLAYER -->
+
   <iframe
     id="tvFrame"
     src="https://ruhanoor00-hue.github.io/Live-Ip-Tv/"
-    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-    allowfullscreen
+    allow="autoplay; encrypted-media; picture-in-picture"
     referrerpolicy="no-referrer-when-downgrade">
   </iframe>
 
+  <!-- RUHAN NAME -->
+
+  <div id="ruhanTag">
+    RUHAN
+  </div>
+
+  <!-- FULLSCREEN BUTTON -->
+
+  <button id="fullBtn" onclick="openFullscreen()">
+    ⛶ FULLSCREEN
+  </button>
+
 </div>
 
-<div id="ruhanTag">RUHAN</div>
+<script>
+
+const wrapper = document.getElementById("playerWrapper");
+
+async function openFullscreen() {
+  try {
+
+    if (!document.fullscreenElement) {
+      await wrapper.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+
+  } catch (error) {
+    alert("Fullscreen চালু করা সম্ভব হয়নি।");
+  }
+}
+
+document.addEventListener("fullscreenchange", () => {
+
+  const btn = document.getElementById("fullBtn");
+
+  if (document.fullscreenElement) {
+    btn.textContent = "EXIT FULLSCREEN";
+  } else {
+    btn.textContent = "⛶ FULLSCREEN";
+  }
+
+});
+
+</script>
 
 </body>
 </html>
