@@ -49,11 +49,12 @@
 <body>
   <div class="video-box">
     <video id="video" controls playsinline></video>
-    <button id="fsBtn" class="fs-corner-btn" type="button" title="Fullscreen">⛶</button>
+    <button id="fsBtn" class="fs-corner-btn" type="button" title="Rotate & Fullscreen">⛶</button>
   </div>
 
   <script>
     const STREAM_URL = "https://d1rc86nwwc9fag.cloudfront.net/260723/smil:zeebangla.smil/chunklist_b2628000.m3u8";
+    const videoBox = document.querySelector(".video-box");
     const video = document.getElementById("video");
     const fsBtn = document.getElementById("fsBtn");
 
@@ -71,21 +72,36 @@
       });
     }
 
-    function isVideoFullscreen() {
-      return (
-        document.fullscreenElement === video ||
-        document.webkitFullscreenElement === video
-      );
+    function getFsElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
     }
 
-    async function toggleVideoFullscreen() {
-      if (!isVideoFullscreen()) {
-        if (video.requestFullscreen) {
-          await video.requestFullscreen().catch(() => {});
-        } else if (video.webkitRequestFullscreen) {
-          video.webkitRequestFullscreen();
+    async function lockLandscapeSafe() {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
         }
+      } catch (_) {}
+    }
+
+    function unlockOrientationSafe() {
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch (_) {}
+    }
+
+    async function toggleRotateFullscreen() {
+      if (!getFsElement()) {
+        if (videoBox.requestFullscreen) {
+          await videoBox.requestFullscreen().catch(() => {});
+        } else if (videoBox.webkitRequestFullscreen) {
+          videoBox.webkitRequestFullscreen();
+        }
+        await lockLandscapeSafe();
       } else {
+        unlockOrientationSafe();
         if (document.exitFullscreen) {
           await document.exitFullscreen().catch(() => {});
         } else if (document.webkitExitFullscreen) {
@@ -94,14 +110,17 @@
       }
     }
 
-    function syncButtonText() {
-      fsBtn.textContent = isVideoFullscreen() ? "✕" : "⛶";
+    function syncButtonIcon() {
+      const active = Boolean(getFsElement());
+      fsBtn.textContent = active ? "✕" : "⛶";
+      if (!active) {
+        unlockOrientationSafe();
+      }
     }
 
-    fsBtn.addEventListener("click", toggleVideoFullscreen);
-    document.addEventListener("fullscreenchange", syncButtonText);
-    document.addEventListener("webkitfullscreenchange", syncButtonText);
+    fsBtn.addEventListener("click", toggleRotateFullscreen);
+    document.addEventListener("fullscreenchange", syncButtonIcon);
+    document.addEventListener("webkitfullscreenchange", syncButtonIcon);
   </script>
 </body>
 </html>
-html
