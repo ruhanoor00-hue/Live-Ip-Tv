@@ -40,9 +40,10 @@ html, body {
   background: #000;
 }
 
-/* RUHAN WATERMARK */
+/* RUHAN WATERMARK - ফোন বাঁকা করলে (landscape) দেখা যাবে */
 
 #ruhanTag {
+  display: none;
   position: fixed;
   right: 8%;
   bottom: 8%;
@@ -58,6 +59,16 @@ html, body {
   user-select: none;
 
   animation: ruhanRGB 3s linear infinite;
+}
+
+@media (orientation: landscape) {
+  #ruhanTag {
+    display: block;
+  }
+}
+
+#ruhanTag.is-landscape {
+  display: block;
 }
 
 @keyframes ruhanRGB {
@@ -101,6 +112,61 @@ html, body {
   <div id="ruhanTag">RUHAN</div>
 
 </div>
+
+<script>
+  const ruhanTag = document.getElementById("ruhanTag");
+  const tvFrame = document.getElementById("tvFrame");
+  const landscapeQuery = window.matchMedia("(orientation: landscape)");
+
+  function updateLandscapeWatermark() {
+    const isLandscape =
+      landscapeQuery.matches ||
+      (screen.orientation && screen.orientation.type && screen.orientation.type.startsWith("landscape")) ||
+      window.innerWidth > window.innerHeight;
+
+    ruhanTag.classList.toggle("is-landscape", Boolean(isLandscape));
+  }
+
+  updateLandscapeWatermark();
+
+  if (landscapeQuery.addEventListener) {
+    landscapeQuery.addEventListener("change", updateLandscapeWatermark);
+  } else if (landscapeQuery.addListener) {
+    landscapeQuery.addListener(updateLandscapeWatermark);
+  }
+
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener("change", updateLandscapeWatermark);
+  }
+
+  window.addEventListener("resize", updateLandscapeWatermark);
+  window.addEventListener("orientationchange", updateLandscapeWatermark);
+
+  // সাউন্ড সক্রিয় করার চেষ্টা ও প্রথম ইউজার জেসচারে অডিও আনলক
+  function unlockAudioOnInteraction() {
+    document.querySelectorAll("video, audio").forEach((media) => {
+      media.muted = false;
+      media.volume = 1.0;
+      if (typeof media.play === "function") {
+        media.play().catch(() => {});
+      }
+    });
+
+    if (tvFrame && tvFrame.contentWindow) {
+      try {
+        tvFrame.contentWindow.postMessage({ type: "unmute", muted: false, volume: 1 }, "*");
+      } catch (e) {}
+    }
+
+    document.removeEventListener("pointerdown", unlockAudioOnInteraction);
+    document.removeEventListener("click", unlockAudioOnInteraction);
+    document.removeEventListener("touchstart", unlockAudioOnInteraction);
+  }
+
+  document.addEventListener("pointerdown", unlockAudioOnInteraction, { passive: true });
+  document.addEventListener("click", unlockAudioOnInteraction, { passive: true });
+  document.addEventListener("touchstart", unlockAudioOnInteraction, { passive: true });
+</script>
 
 </body>
 </html>
