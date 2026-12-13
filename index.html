@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>IPTV Player</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <style>
@@ -12,16 +12,27 @@
       padding: 0;
     }
     html, body {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background: #000;
     }
-    .video-box {
-      position: relative;
+    #stage {
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100vw;
       height: 100vh;
       background: #000;
+      overflow: hidden;
+    }
+    #stage.rotated {
+      width: 100vh;
+      height: 100vw;
+      top: 0;
+      left: 100vw;
+      transform: rotate(90deg);
+      transform-origin: top left;
     }
     video {
       width: 100%;
@@ -30,33 +41,37 @@
       display: block;
       background: #000;
     }
-    .fs-corner-btn {
-      position: absolute;
+    #rotBtn {
+      position: fixed;
       right: 12px;
       bottom: 12px;
-      z-index: 15;
-      padding: 6px 10px;
-      font-size: 12px;
-      line-height: 1;
+      z-index: 9999;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.72);
       color: #fff;
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 6px;
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="video-box">
+  <div id="stage">
     <video id="video" controls playsinline></video>
-    <button id="fsBtn" class="fs-corner-btn" type="button" title="Rotate & Fullscreen">⛶</button>
   </div>
+  <button id="rotBtn" type="button" title="Rotate Fullscreen">↻</button>
 
   <script>
     const STREAM_URL = "https://d1rc86nwwc9fag.cloudfront.net/260723/smil:zeebangla.smil/chunklist_b2628000.m3u8";
-    const videoBox = document.querySelector(".video-box");
+    const stage = document.getElementById("stage");
     const video = document.getElementById("video");
-    const fsBtn = document.getElementById("fsBtn");
+    const rotBtn = document.getElementById("rotBtn");
 
     if (Hls.isSupported()) {
       const hls = new Hls({ liveSyncDuration: 3 });
@@ -72,55 +87,21 @@
       });
     }
 
-    function getFsElement() {
-      return document.fullscreenElement || document.webkitFullscreenElement || null;
-    }
+    let isRotated = false;
 
-    async function lockLandscapeSafe() {
+    rotBtn.addEventListener("click", async () => {
+      isRotated = !isRotated;
+      stage.classList.toggle("rotated", isRotated);
+      rotBtn.textContent = isRotated ? "✕" : "↻";
+
       try {
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("landscape");
+        if (isRotated && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else if (!isRotated && document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
         }
       } catch (_) {}
-    }
-
-    function unlockOrientationSafe() {
-      try {
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      } catch (_) {}
-    }
-
-    async function toggleRotateFullscreen() {
-      if (!getFsElement()) {
-        if (videoBox.requestFullscreen) {
-          await videoBox.requestFullscreen().catch(() => {});
-        } else if (videoBox.webkitRequestFullscreen) {
-          videoBox.webkitRequestFullscreen();
-        }
-        await lockLandscapeSafe();
-      } else {
-        unlockOrientationSafe();
-        if (document.exitFullscreen) {
-          await document.exitFullscreen().catch(() => {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-      }
-    }
-
-    function syncButtonIcon() {
-      const active = Boolean(getFsElement());
-      fsBtn.textContent = active ? "✕" : "⛶";
-      if (!active) {
-        unlockOrientationSafe();
-      }
-    }
-
-    fsBtn.addEventListener("click", toggleRotateFullscreen);
-    document.addEventListener("fullscreenchange", syncButtonIcon);
-    document.addEventListener("webkitfullscreenchange", syncButtonIcon);
+    });
   </script>
 </body>
 </html>
