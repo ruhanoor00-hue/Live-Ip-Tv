@@ -894,20 +894,26 @@
     }
   }
 
+  // প্রথম টাচে অপশন আসবে; দ্বিতীয় টাচে (অপশন দেখা অবস্থায়) Pause & Unpause হবে
   function handleSingleTapAnywhere() {
     if (ytSettingsMenu.classList.contains("open")) {
       closeSettingsMenu();
       return;
     }
-    if (!video.paused && (video.muted || !audioUnlocked)) {
-      enableSoundNow();
+
+    const controlsAreHidden = wrapper.classList.contains("controls-hidden");
+
+    if (controlsAreHidden) {
+      if (!video.paused && (video.muted || !audioUnlocked)) {
+        enableSoundNow();
+      }
       showControlsWithAutoHide();
       return;
     }
+
     togglePlayPauseWithSound();
   }
 
-  // স্ক্রিনের যেকোনো জায়গায় টাচ/ক্লিক করলে Pause/Unpause (ডাবল ট্যাপে বাম/ডানে -10s / +10s)
   wrapper.addEventListener("click", (e) => {
     if (
       e.target.closest("#controlsBar") ||
