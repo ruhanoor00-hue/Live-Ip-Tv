@@ -289,22 +289,21 @@
     transform: translateY(-50%) scale(1.04);
   }
 
-  /* RUHAN WATERMARK (Static spot per cycle, no continuous sliding) */
+  /* RUHAN WATERMARK (Classic TV No-Signal bounce for 15s every 5 min) */
   #ruhanTag {
     position: absolute;
-    left: 24px;
-    top: 20%;
+    left: 0;
+    top: 0;
     z-index: 15;
     font-family: Arial, sans-serif;
     font-size: 20px;
     font-weight: 900;
     letter-spacing: 3px;
     opacity: 0;
-    filter: brightness(0.84);
     pointer-events: none;
     user-select: none;
-    will-change: opacity, color, text-shadow;
-    transition: opacity 0.6s ease;
+    will-change: transform, opacity, color;
+    transition: opacity 0.35s ease;
     animation: ruhanRGB 3.5s linear infinite;
   }
 
@@ -313,25 +312,23 @@
   }
 
   @keyframes ruhanRGB {
+    0% { color: #ff6666; }
+    33% { color: #6df06d; }
+    66% { color: #60b4ff; }
+    100% { color: #ff6666; }
+  }
+
+  /* Solid, continuous RGB flow from back (left) to front (right), zero on/off or glow */
+  @keyframes barRGBHueFlow {
     0% {
-      color: #ff6666;
-      text-shadow: 0 0 5px rgba(255, 102, 102, 0.48), 0 0 11px rgba(255, 102, 102, 0.24);
-    }
-    33% {
-      color: #6df06d;
-      text-shadow: 0 0 5px rgba(109, 240, 109, 0.48), 0 0 11px rgba(109, 240, 109, 0.24);
-    }
-    66% {
-      color: #60b4ff;
-      text-shadow: 0 0 5px rgba(96, 180, 255, 0.48), 0 0 11px rgba(96, 180, 255, 0.24);
+      filter: hue-rotate(0deg);
     }
     100% {
-      color: #ff6666;
-      text-shadow: 0 0 5px rgba(255, 102, 102, 0.48), 0 0 11px rgba(255, 102, 102, 0.24);
+      filter: hue-rotate(360deg);
     }
   }
 
-  /* Bottom Control Bar with Red Line & Time */
+  /* Bottom Control Bar with Time & RGB Line */
   #controlsBar {
     position: absolute;
     left: 0;
@@ -384,9 +381,12 @@
   #ytProgressFill {
     width: 100%;
     height: 100%;
-    background: #ff0000;
+    background: linear-gradient(270deg, #ff2a2a, #ff9900, #35f25b, #00d2ff, #6c5ce7, #ff2a2a);
     border-radius: 999px;
     position: relative;
+    opacity: 1;
+    box-shadow: none;
+    animation: barRGBHueFlow 4.5s linear infinite;
   }
 
   #ytProgressDot {
@@ -397,8 +397,9 @@
     width: 13px;
     height: 13px;
     border-radius: 50%;
-    background: #ff0000;
-    box-shadow: 0 0 8px rgba(255, 0, 0, 0.75);
+    background: #ffffff;
+    border: 2px solid #00d2ff;
+    box-shadow: none;
     transition: transform 0.15s ease;
   }
 
@@ -598,7 +599,7 @@
     </div>
   </div>
 
-  <!-- Bottom Controls with Time & Red Progress Line -->
+  <!-- Bottom Controls with Time & RGB Progress Line -->
   <div id="controlsBar">
     <div class="bottom-row">
       <div id="timeDisplay">00:00 • LIVE</div>
@@ -672,39 +673,91 @@
   const PLAY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>`;
   const PAUSE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h3.8v14H6.5V5zm7.2 0h3.8v14h-3.8V5z"/></svg>`;
 
-  const RUHAN_INTERVAL_MS = 120000;
+  // প্রতি ৫ মিনিট (300s) পরপর ১৫ সেকেন্ডের জন্য ভাসবে; টিভির No Signal-এর মতো সোজা চারপাশে বাউন্স করবে
+  const RUHAN_INTERVAL_MS = 300000;
   const RUHAN_DURATION_MS = 15000;
-  const RUHAN_SPOTS = [
-    { top: "14%", left: "24px", right: "auto", bottom: "auto" },
-    { top: "14%", left: "auto", right: "24px", bottom: "auto" },
-    { top: "46%", left: "28px", right: "auto", bottom: "auto" },
-    { top: "46%", left: "auto", right: "28px", bottom: "auto" },
-    { top: "auto", left: "24px", right: "auto", bottom: "76px" },
-    { top: "auto", left: "auto", right: "24px", bottom: "76px" }
-  ];
-  let ruhanSpotIndex = 0;
+  let ruhanActive = false;
   let ruhanHideTimer = null;
+  let ruhanRafId = null;
+  let ruhanLastTs = 0;
+  let ruhanX = 16;
+  let ruhanY = 64;
+  let ruhanVx = 120; // px/sec
+  let ruhanVy = 85;  // px/sec
 
-  function applyRuhanSpot() {
-    const spot = RUHAN_SPOTS[ruhanSpotIndex % RUHAN_SPOTS.length];
-    ruhanTag.style.top = spot.top;
-    ruhanTag.style.left = spot.left;
-    ruhanTag.style.right = spot.right;
-    ruhanTag.style.bottom = spot.bottom;
-    ruhanSpotIndex++;
+  function resetRuhanBounceState() {
+    const rect = wrapper.getBoundingClientRect();
+    const tagRect = ruhanTag.getBoundingClientRect();
+    const tagW = tagRect.width || 90;
+    const tagH = tagRect.height || 28;
+    const maxX = Math.max(12, rect.width - tagW - 12);
+    const maxY = Math.max(56, rect.height - tagH - 78);
+
+    ruhanX = Math.min(maxX, 16);
+    ruhanY = Math.min(maxY, Math.max(56, rect.height * 0.18));
+    ruhanVx = Math.abs(ruhanVx) || 120;
+    ruhanVy = Math.abs(ruhanVy) || 85;
+    ruhanTag.style.transform = `translate3d(${ruhanX}px, ${ruhanY}px, 0)`;
   }
 
-  function showRuhanFor15s() {
-    applyRuhanSpot();
+  function stepRuhanBounce(ts) {
+    if (!ruhanActive) return;
+    if (!ruhanLastTs) ruhanLastTs = ts;
+    const dt = Math.min(0.05, (ts - ruhanLastTs) / 1000);
+    ruhanLastTs = ts;
+
+    const rect = wrapper.getBoundingClientRect();
+    const tagRect = ruhanTag.getBoundingClientRect();
+    const tagW = tagRect.width || 90;
+    const tagH = tagRect.height || 28;
+
+    const minX = 12;
+    const minY = 56;
+    const maxX = Math.max(minX, rect.width - tagW - 12);
+    const maxY = Math.max(minY, rect.height - tagH - 78);
+
+    ruhanX += ruhanVx * dt;
+    ruhanY += ruhanVy * dt;
+
+    if (ruhanX <= minX) {
+      ruhanX = minX;
+      ruhanVx = Math.abs(ruhanVx);
+    } else if (ruhanX >= maxX) {
+      ruhanX = maxX;
+      ruhanVx = -Math.abs(ruhanVx);
+    }
+
+    if (ruhanY <= minY) {
+      ruhanY = minY;
+      ruhanVy = Math.abs(ruhanVy);
+    } else if (ruhanY >= maxY) {
+      ruhanY = maxY;
+      ruhanVy = -Math.abs(ruhanVy);
+    }
+
+    ruhanTag.style.transform = `translate3d(${ruhanX}px, ${ruhanY}px, 0)`;
+    ruhanRafId = requestAnimationFrame(stepRuhanBounce);
+  }
+
+  function startRuhanFor15s() {
+    ruhanActive = true;
+    ruhanLastTs = 0;
     ruhanTag.classList.add("visible");
+    resetRuhanBounceState();
+
+    cancelAnimationFrame(ruhanRafId);
+    ruhanRafId = requestAnimationFrame(stepRuhanBounce);
+
     clearTimeout(ruhanHideTimer);
     ruhanHideTimer = setTimeout(() => {
+      ruhanActive = false;
+      cancelAnimationFrame(ruhanRafId);
       ruhanTag.classList.remove("visible");
     }, RUHAN_DURATION_MS);
   }
 
-  showRuhanFor15s();
-  setInterval(showRuhanFor15s, RUHAN_INTERVAL_MS);
+  startRuhanFor15s();
+  setInterval(startRuhanFor15s, RUHAN_INTERVAL_MS);
 
   function formatTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "00:00";
