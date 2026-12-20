@@ -225,33 +225,42 @@
   #dtRightIndicator { right: 12%; }
   .dt-ripple.show { opacity: 1; }
 
-  /* RUHAN WATERMARK (Ultra-bright RGB, zero glow/spread, slow TV No-Signal bounce for 1 min every 6 min) */
+  /* RUHAN WATERMARK (Grunge brush SVG, zero glow/backdrop, slow TV No-Signal bounce) */
   #ruhanTag {
     position: absolute;
     left: 0;
     top: 0;
+    width: 196px;
+    height: 70px;
     z-index: 15;
-    font-family: Arial, sans-serif;
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: 3px;
     opacity: 0;
     pointer-events: none;
     user-select: none;
-    text-shadow: none;
+    background: transparent;
+    box-shadow: none;
     filter: none;
-    will-change: transform, opacity, color;
+    will-change: transform, opacity;
     transition: opacity 0.35s ease;
-    animation: ruhanRGB 3.2s linear infinite;
   }
 
   #ruhanTag.visible { opacity: 1; }
 
-  @keyframes ruhanRGB {
-    0% { color: #ff2e2e; }
-    33% { color: #39ff14; }
-    66% { color: #2997ff; }
-    100% { color: #ff2e2e; }
+  #ruhanTag svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .brush-word {
+    font-family: "Arial Narrow", "Roboto Condensed", "Impact", sans-serif;
+    font-size: 122px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    transform: translate(310px, 118px) skewX(-14deg) scaleX(0.92);
   }
 
   /* Continuous RGB flow from back (left) to front (right), zero glow */
@@ -430,7 +439,7 @@
     .center-play-stack { margin: 0 38px; }
     #centerPlayBtn { width: 72px; height: 72px; }
     #centerPlayBtn svg { width: 30px; height: 30px; }
-    #ruhanTag { font-size: 18px; }
+    #ruhanTag { width: 164px; height: 58px; }
   }
 </style>
 </head>
@@ -471,7 +480,32 @@
     </div>
   </div>
 
-  <div id="ruhanTag">RUHAN</div>
+  <div id="ruhanTag" aria-label="RUHAN">
+    <svg viewBox="0 0 620 220">
+      <defs>
+        <linearGradient id="ruhanRed" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ff2412"/>
+          <stop offset="48%" stop-color="#d40a00"/>
+          <stop offset="100%" stop-color="#6e0100"/>
+        </linearGradient>
+
+        <filter id="brushScratch" x="-15%" y="-25%" width="130%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03 0.34" numOctaves="4" seed="29" result="strokes"/>
+          <feDisplacementMap in="SourceGraphic" in2="strokes" scale="16" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+
+          <feTurbulence type="turbulence" baseFrequency="0.09 0.14" numOctaves="3" seed="11" result="chips"/>
+          <feColorMatrix in="chips" type="matrix"
+            values="0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 3.2 -1.25" result="chipMask"/>
+          <feComposite in="warped" in2="chipMask" operator="out" result="grungeFill"/>
+        </filter>
+      </defs>
+
+      <text x="0" y="0" class="brush-word" fill="url(#ruhanRed)" filter="url(#brushScratch)">RUHAN</text>
+    </svg>
+  </div>
 
   <!-- Settings Menu -->
   <div id="ytSettingsMenu" role="menu">
@@ -593,8 +627,8 @@
   function resetRuhanBounceState() {
     const rect = wrapper.getBoundingClientRect();
     const tagRect = ruhanTag.getBoundingClientRect();
-    const tagW = tagRect.width || 90;
-    const tagH = tagRect.height || 28;
+    const tagW = tagRect.width || 196;
+    const tagH = tagRect.height || 70;
     const maxX = Math.max(12, rect.width - tagW - 12);
     const maxY = Math.max(56, rect.height - tagH - 78);
 
@@ -613,8 +647,8 @@
 
     const rect = wrapper.getBoundingClientRect();
     const tagRect = ruhanTag.getBoundingClientRect();
-    const tagW = tagRect.width || 90;
-    const tagH = tagRect.height || 28;
+    const tagW = tagRect.width || 196;
+    const tagH = tagRect.height || 70;
 
     const minX = 12;
     const minY = 56;
