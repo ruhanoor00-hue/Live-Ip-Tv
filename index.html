@@ -225,7 +225,7 @@
   #dtRightIndicator { right: 12%; }
   .dt-ripple.show { opacity: 1; }
 
-  /* RUHAN WATERMARK (Ultra-bright RGB, zero glow/spread, TV No-Signal bounce for 15s every 5 min) */
+  /* RUHAN WATERMARK (Ultra-bright RGB, zero glow/spread, slow TV No-Signal bounce for 1 min every 6 min) */
   #ruhanTag {
     position: absolute;
     left: 0;
@@ -578,17 +578,17 @@
   const EXPAND_SVG = `<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
   const COMPRESS_SVG = `<svg viewBox="0 0 24 24"><path d="M9 9H4V4M15 9h5V4M9 15H4v5M15 15h5v5"/></svg>`;
 
-  // প্রতি ৫ মিনিট পরপর ১৫ সেকেন্ড TV No-Signal বাউন্স
-  const RUHAN_INTERVAL_MS = 300000;
-  const RUHAN_DURATION_MS = 15000;
+  // প্রতি ৬ মিনিট পরপর ১ মিনিট স্লো TV No-Signal বাউন্স
+  const RUHAN_INTERVAL_MS = 360000;
+  const RUHAN_DURATION_MS = 60000;
   let ruhanActive = false;
   let ruhanHideTimer = null;
   let ruhanRafId = null;
   let ruhanLastTs = 0;
   let ruhanX = 16;
   let ruhanY = 64;
-  let ruhanVx = 120;
-  let ruhanVy = 85;
+  let ruhanVx = 58;
+  let ruhanVy = 42;
 
   function resetRuhanBounceState() {
     const rect = wrapper.getBoundingClientRect();
@@ -600,8 +600,8 @@
 
     ruhanX = Math.min(maxX, 16);
     ruhanY = Math.min(maxY, Math.max(56, rect.height * 0.18));
-    ruhanVx = Math.abs(ruhanVx) || 120;
-    ruhanVy = Math.abs(ruhanVy) || 85;
+    ruhanVx = Math.abs(ruhanVx) || 58;
+    ruhanVy = Math.abs(ruhanVy) || 42;
     ruhanTag.style.transform = `translate3d(${ruhanX}px, ${ruhanY}px, 0)`;
   }
 
@@ -634,7 +634,7 @@
     ruhanRafId = requestAnimationFrame(stepRuhanBounce);
   }
 
-  function startRuhanFor15s() {
+  function startRuhanFor1Min() {
     ruhanActive = true;
     ruhanLastTs = 0;
     ruhanTag.classList.add("visible");
@@ -651,8 +651,8 @@
     }, RUHAN_DURATION_MS);
   }
 
-  startRuhanFor15s();
-  setInterval(startRuhanFor15s, RUHAN_INTERVAL_MS);
+  startRuhanFor1Min();
+  setInterval(startRuhanFor1Min, RUHAN_INTERVAL_MS);
 
   function formatTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "00:00";
