@@ -80,6 +80,66 @@
     pointer-events: none;
   }
 
+  /* নিচের কোণায় ছোট লাল ব্রাশ-স্টাইল RUHAN + শাইন (RGB নেই) */
+  #ruhanCornerBadge {
+    position: absolute;
+    bottom: 62px;
+    left: 14px;
+    width: 88px;
+    height: 30px;
+    z-index: 16;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.94;
+    background: transparent;
+    filter: none;
+    transition: bottom 0.22s ease;
+  }
+
+  #playerWrapper.controls-hidden #ruhanCornerBadge {
+    bottom: 16px;
+  }
+
+  #ruhanCornerBadge svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .corner-brush-word {
+    font-family: "Arial Narrow", "Roboto Condensed", "Impact", sans-serif;
+    font-size: 122px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    transform: translate(310px, 118px) skewX(-14deg) scaleX(0.92);
+  }
+
+  .corner-sheen-primary {
+    animation: cornerSheenPrimary 3.4s cubic-bezier(0.32, 0, 0.22, 1) infinite;
+  }
+
+  .corner-sheen-secondary {
+    animation: cornerSheenSecondary 3.4s cubic-bezier(0.32, 0, 0.22, 1) infinite;
+  }
+
+  @keyframes cornerSheenPrimary {
+    0% { transform: translateX(-340px) skewX(-24deg); opacity: 0; }
+    14% { opacity: 1; }
+    58% { transform: translateX(860px) skewX(-24deg); opacity: 1; }
+    74%, 100% { transform: translateX(980px) skewX(-24deg); opacity: 0; }
+  }
+
+  @keyframes cornerSheenSecondary {
+    0%, 10% { transform: translateX(-380px) skewX(-24deg); opacity: 0; }
+    24% { opacity: 0.78; }
+    64% { transform: translateX(900px) skewX(-24deg); opacity: 0.68; }
+    78%, 100% { transform: translateX(1020px) skewX(-24deg); opacity: 0; }
+  }
+
   /* Top Bar (Settings only) */
   #topBar {
     position: absolute;
@@ -225,7 +285,7 @@
   #dtRightIndicator { right: 12%; }
   .dt-ripple.show { opacity: 1; }
 
-  /* RUHAN WATERMARK */
+  /* RUHAN BOUNCING WATERMARK */
   #ruhanTag {
     position: absolute;
     left: 0;
@@ -265,7 +325,6 @@
     transform: translate(310px, 118px) skewX(-14deg) scaleX(0.92);
   }
 
-  /* আরও বেশি ও উজ্জ্বল ডাবল-লেয়ার শাইন */
   #ruhanTag.shining .sheen-primary {
     animation: sheenPrimary 3.4s cubic-bezier(0.32, 0, 0.22, 1) infinite;
   }
@@ -297,7 +356,6 @@
     50% { opacity: 0.9; }
   }
 
-  /* যেখানেই থাকুক দ্রুত ডান দিক দিয়ে বেরিয়ে যাবে */
   #ruhanTag.exiting .ruhan-layer {
     animation: ruhanFastRightExit 0.68s cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
   }
@@ -317,7 +375,6 @@
     }
   }
 
-  /* পেছনে একটানা লাল ও গোল্ড ধোঁয়ার লেজ */
   .smoke-stream {
     opacity: 0;
     transform-box: fill-box;
@@ -536,6 +593,8 @@
     #centerPlayBtn { width: 72px; height: 72px; }
     #centerPlayBtn svg { width: 30px; height: 30px; }
     #ruhanTag { width: 164px; height: 58px; }
+    #ruhanCornerBadge { width: 76px; height: 26px; bottom: 60px; left: 12px; }
+    #playerWrapper.controls-hidden #ruhanCornerBadge { bottom: 14px; }
   }
 </style>
 </head>
@@ -545,6 +604,58 @@
 <div id="playerWrapper" class="controls-hidden">
   <video id="videoPlayer" autoplay playsinline></video>
   <div id="controlsScrim"></div>
+
+  <!-- নিচের কোণায় ছোট লাল ব্রাশ-স্টাইল RUHAN + শাইন -->
+  <div id="ruhanCornerBadge" aria-hidden="true">
+    <svg viewBox="0 0 620 220">
+      <defs>
+        <linearGradient id="cornerRuhanRed" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ff2e18"/>
+          <stop offset="48%" stop-color="#d80b00"/>
+          <stop offset="100%" stop-color="#720100"/>
+        </linearGradient>
+
+        <linearGradient id="cornerSheenPrimaryGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="38%" stop-color="#ffe7e2" stop-opacity="0.65"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="62%" stop-color="#ffe7e2" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+
+        <linearGradient id="cornerSheenSecondaryGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="45%" stop-color="#ffd5cc" stop-opacity="0.78"/>
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+
+        <filter id="cornerBrushScratch" x="-15%" y="-25%" width="130%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03 0.34" numOctaves="4" seed="29" result="strokes"/>
+          <feDisplacementMap in="SourceGraphic" in2="strokes" scale="16" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+
+          <feTurbulence type="turbulence" baseFrequency="0.09 0.14" numOctaves="3" seed="11" result="chips"/>
+          <feColorMatrix in="chips" type="matrix"
+            values="0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 3.2 -1.25" result="chipMask"/>
+          <feComposite in="warped" in2="chipMask" operator="out" result="grungeFill"/>
+        </filter>
+
+        <clipPath id="cornerRuhanClip">
+          <text x="0" y="0" class="corner-brush-word" filter="url(#cornerBrushScratch)">RUHAN</text>
+        </clipPath>
+      </defs>
+
+      <text x="0" y="0" class="corner-brush-word" fill="url(#cornerRuhanRed)" filter="url(#cornerBrushScratch)">RUHAN</text>
+
+      <g clip-path="url(#cornerRuhanClip)">
+        <rect class="corner-sheen-secondary" x="0" y="-40" width="190" height="300" fill="url(#cornerSheenSecondaryGrad)"/>
+        <rect class="corner-sheen-primary" x="0" y="-40" width="135" height="300" fill="url(#cornerSheenPrimaryGrad)"/>
+      </g>
+    </svg>
+  </div>
 
   <div id="dtLeftIndicator" class="dt-ripple">« -10s</div>
   <div id="dtRightIndicator" class="dt-ripple">+10s »</div>
@@ -576,6 +687,7 @@
     </div>
   </div>
 
+  <!-- আগের বাউন্সিং ওয়াটারমার্ক সিস্টেম -->
   <div id="ruhanTag" aria-label="RUHAN">
     <svg viewBox="0 0 620 220">
       <defs>
@@ -639,7 +751,6 @@
         </clipPath>
       </defs>
 
-      <!-- একটানা লাল ও গোল্ড ধোঁয়ার স্রোত -->
       <g filter="url(#streamBlur)">
         <path class="smoke-stream smoke-stream-main"
               d="M15,156 C95,108 205,94 335,102 C430,108 505,118 555,126 C500,154 405,168 285,166 C175,164 82,168 15,156 Z"
@@ -649,7 +760,6 @@
               fill="url(#continuousGoldCore)"/>
       </g>
 
-      <!-- RUHAN লেখা ও অতিরিক্ত ডাবল শাইন -->
       <g class="ruhan-layer">
         <text x="0" y="0" class="brush-word" fill="url(#ruhanRed)" filter="url(#brushScratch)">RUHAN</text>
 
@@ -767,8 +877,7 @@
   const EXPAND_SVG = `<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
   const COMPRESS_SVG = `<svg viewBox="0 0 24 24"><path d="M9 9H4V4M15 9h5V4M9 15H4v5M15 15h5v5"/></svg>`;
 
-  // প্রতি ৬ মিনিট পরপর ১ মিনিট ৪ পাশেই একদম শেষ সীমায় TV No-Signal বাউন্স
-  const RUHAN_INTERVAL_MS = 360000;
+  const RUHAN_INTERVAL_MS = 540000;
   const RUHAN_DURATION_MS = 60000;
   const RUHAN_EXIT_MS = 900;
   let ruhanActive = false;
