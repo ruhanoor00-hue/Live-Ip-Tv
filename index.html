@@ -80,11 +80,11 @@
     pointer-events: none;
   }
 
-  /* নিচের কোণায় ছোট লাল ব্রাশ-স্টাইল RUHAN + শাইন (RGB নেই) */
+  /* নিচের ডান কোণায় ছোট লাল ব্রাশ-স্টাইল RUHAN + শাইন (RGB নেই) */
   #ruhanCornerBadge {
     position: absolute;
-    bottom: 62px;
-    left: 14px;
+    bottom: 64px;
+    right: 16px;
     width: 88px;
     height: 30px;
     z-index: 16;
@@ -593,7 +593,7 @@
     #centerPlayBtn { width: 72px; height: 72px; }
     #centerPlayBtn svg { width: 30px; height: 30px; }
     #ruhanTag { width: 164px; height: 58px; }
-    #ruhanCornerBadge { width: 76px; height: 26px; bottom: 60px; left: 12px; }
+    #ruhanCornerBadge { width: 76px; height: 26px; bottom: 62px; right: 14px; }
     #playerWrapper.controls-hidden #ruhanCornerBadge { bottom: 14px; }
   }
 </style>
@@ -605,7 +605,7 @@
   <video id="videoPlayer" autoplay playsinline></video>
   <div id="controlsScrim"></div>
 
-  <!-- নিচের কোণায় ছোট লাল ব্রাশ-স্টাইল RUHAN + শাইন -->
+  <!-- নিচের ডান কোণায় ছোট লাল ব্রাশ-স্টাইল RUHAN + শাইন -->
   <div id="ruhanCornerBadge" aria-hidden="true">
     <svg viewBox="0 0 620 220">
       <defs>
