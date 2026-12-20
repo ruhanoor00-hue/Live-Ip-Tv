@@ -225,7 +225,7 @@
   #dtRightIndicator { right: 12%; }
   .dt-ripple.show { opacity: 1; }
 
-  /* RUHAN WATERMARK (Grunge brush SVG, zero glow/backdrop, slow TV No-Signal bounce) */
+  /* RUHAN WATERMARK */
   #ruhanTag {
     position: absolute;
     left: 0;
@@ -240,7 +240,9 @@
     box-shadow: none;
     filter: none;
     will-change: transform, opacity;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.25s ease;
+    --exit-dx: 420px;
+    --exit-dy: -28px;
   }
 
   #ruhanTag.visible { opacity: 1; }
@@ -263,7 +265,103 @@
     transform: translate(310px, 118px) skewX(-14deg) scaleX(0.92);
   }
 
-  /* Continuous RGB flow from back (left) to front (right), zero glow */
+  /* আরও বেশি ও উজ্জ্বল ডাবল-লেয়ার শাইন */
+  #ruhanTag.shining .sheen-primary {
+    animation: sheenPrimary 3.4s cubic-bezier(0.32, 0, 0.22, 1) infinite;
+  }
+
+  #ruhanTag.shining .sheen-secondary {
+    animation: sheenSecondary 3.4s cubic-bezier(0.32, 0, 0.22, 1) infinite;
+  }
+
+  #ruhanTag.shining .sheen-spark {
+    animation: sheenSpark 1.7s ease-in-out infinite;
+  }
+
+  @keyframes sheenPrimary {
+    0% { transform: translateX(-340px) skewX(-24deg); opacity: 0; }
+    14% { opacity: 1; }
+    58% { transform: translateX(860px) skewX(-24deg); opacity: 1; }
+    74%, 100% { transform: translateX(980px) skewX(-24deg); opacity: 0; }
+  }
+
+  @keyframes sheenSecondary {
+    0%, 10% { transform: translateX(-380px) skewX(-24deg); opacity: 0; }
+    24% { opacity: 0.82; }
+    64% { transform: translateX(900px) skewX(-24deg); opacity: 0.72; }
+    78%, 100% { transform: translateX(1020px) skewX(-24deg); opacity: 0; }
+  }
+
+  @keyframes sheenSpark {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 0.9; }
+  }
+
+  /* যেখানেই থাকুক দ্রুত ডান দিক দিয়ে বেরিয়ে যাবে */
+  #ruhanTag.exiting .ruhan-layer {
+    animation: ruhanFastRightExit 0.68s cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
+  }
+
+  @keyframes ruhanFastRightExit {
+    0% {
+      opacity: 1;
+      transform: translate3d(0px, 0px, 0px) scale(1);
+    }
+    70% {
+      opacity: 0.82;
+      transform: translate3d(calc(var(--exit-dx) * 0.75), calc(var(--exit-dy) * 0.75), 0px) scale(0.96);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--exit-dx), var(--exit-dy), 0px) scale(0.88);
+    }
+  }
+
+  /* পেছনে একটানা লাল ও গোল্ড ধোঁয়ার লেজ */
+  .smoke-stream {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  #ruhanTag.exiting .smoke-stream-main {
+    animation: smokeFastRightMain 0.78s cubic-bezier(0.16, 0.88, 0.3, 1) forwards;
+  }
+
+  #ruhanTag.exiting .smoke-stream-gold {
+    animation: smokeFastRightGold 0.84s cubic-bezier(0.16, 0.88, 0.3, 1) 0.02s forwards;
+  }
+
+  @keyframes smokeFastRightMain {
+    0% {
+      opacity: 0;
+      transform: translate3d(-40px, 4px, 0) scaleX(0.65) scaleY(0.82);
+    }
+    18% {
+      opacity: 0.9;
+      transform: translate3d(calc(var(--exit-dx) * 0.16), calc(var(--exit-dy) * 0.16), 0) scaleX(1.18) scaleY(1.04);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(calc(var(--exit-dx) * 1.04), calc(var(--exit-dy) * 1.04), 0) scaleX(1.65) scaleY(0.75);
+    }
+  }
+
+  @keyframes smokeFastRightGold {
+    0% {
+      opacity: 0;
+      transform: translate3d(-65px, 6px, 0) scaleX(0.6) scaleY(0.74);
+    }
+    22% {
+      opacity: 0.82;
+      transform: translate3d(calc(var(--exit-dx) * 0.22), calc(var(--exit-dy) * 0.22), 0) scaleX(1.24) scaleY(0.96);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(calc(var(--exit-dx) * 1.08), calc(var(--exit-dy) * 1.08), 0) scaleX(1.72) scaleY(0.65);
+    }
+  }
+
   @keyframes barRGBHueFlow {
     0% { filter: hue-rotate(0deg); }
     100% { filter: hue-rotate(360deg); }
@@ -310,7 +408,6 @@
     background: #ff2a2a;
   }
 
-  /* Clean diagonal expand/compress icon matching image */
   .expand-btn {
     background: transparent;
     border: none;
@@ -337,7 +434,6 @@
     stroke-linejoin: round;
   }
 
-  /* Edge-to-edge RGB Progress Track + Clamped Thumb Ball */
   #ytProgressTrack {
     position: relative;
     width: 100%;
@@ -484,9 +580,39 @@
     <svg viewBox="0 0 620 220">
       <defs>
         <linearGradient id="ruhanRed" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#ff2412"/>
-          <stop offset="48%" stop-color="#d40a00"/>
-          <stop offset="100%" stop-color="#6e0100"/>
+          <stop offset="0%" stop-color="#ff2e18"/>
+          <stop offset="48%" stop-color="#d80b00"/>
+          <stop offset="100%" stop-color="#720100"/>
+        </linearGradient>
+
+        <linearGradient id="sheenPrimaryGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="38%" stop-color="#ffe7e2" stop-opacity="0.65"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="62%" stop-color="#ffe7e2" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+
+        <linearGradient id="sheenSecondaryGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="45%" stop-color="#ffd5cc" stop-opacity="0.78"/>
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+
+        <linearGradient id="continuousRedGoldSmoke" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="#7a0400" stop-opacity="0"/>
+          <stop offset="28%" stop-color="#d91604" stop-opacity="0.58"/>
+          <stop offset="68%" stop-color="#ff5a14" stop-opacity="0.8"/>
+          <stop offset="92%" stop-color="#ffd24d" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#ffe680" stop-opacity="0.38"/>
+        </linearGradient>
+
+        <linearGradient id="continuousGoldCore" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="#b81200" stop-opacity="0"/>
+          <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.48"/>
+          <stop offset="85%" stop-color="#ffd859" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#fff0a8" stop-opacity="0.28"/>
         </linearGradient>
 
         <filter id="brushScratch" x="-15%" y="-25%" width="130%" height="150%">
@@ -501,9 +627,38 @@
                     0 0 0 3.2 -1.25" result="chipMask"/>
           <feComposite in="warped" in2="chipMask" operator="out" result="grungeFill"/>
         </filter>
+
+        <filter id="streamBlur" x="-35%" y="-45%" width="170%" height="190%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.015 0.055" numOctaves="3" seed="21" result="sNoise"/>
+          <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="sBlur"/>
+          <feDisplacementMap in="sBlur" in2="sNoise" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+
+        <clipPath id="ruhanLetterClip">
+          <text x="0" y="0" class="brush-word" filter="url(#brushScratch)">RUHAN</text>
+        </clipPath>
       </defs>
 
-      <text x="0" y="0" class="brush-word" fill="url(#ruhanRed)" filter="url(#brushScratch)">RUHAN</text>
+      <!-- একটানা লাল ও গোল্ড ধোঁয়ার স্রোত -->
+      <g filter="url(#streamBlur)">
+        <path class="smoke-stream smoke-stream-main"
+              d="M15,156 C95,108 205,94 335,102 C430,108 505,118 555,126 C500,154 405,168 285,166 C175,164 82,168 15,156 Z"
+              fill="url(#continuousRedGoldSmoke)"/>
+        <path class="smoke-stream smoke-stream-gold"
+              d="M70,148 C155,118 265,112 385,118 C465,122 520,129 552,135 C495,149 405,154 300,152 C205,150 125,154 70,148 Z"
+              fill="url(#continuousGoldCore)"/>
+      </g>
+
+      <!-- RUHAN লেখা ও অতিরিক্ত ডাবল শাইন -->
+      <g class="ruhan-layer">
+        <text x="0" y="0" class="brush-word" fill="url(#ruhanRed)" filter="url(#brushScratch)">RUHAN</text>
+
+        <g clip-path="url(#ruhanLetterClip)">
+          <rect class="sheen-spark" x="0" y="-40" width="620" height="300" fill="rgba(255,235,230,0.22)"/>
+          <rect class="sheen-secondary" x="0" y="-40" width="190" height="300" fill="url(#sheenSecondaryGrad)"/>
+          <rect class="sheen-primary" x="0" y="-40" width="135" height="300" fill="url(#sheenPrimaryGrad)"/>
+        </g>
+      </g>
     </svg>
   </div>
 
@@ -612,30 +767,50 @@
   const EXPAND_SVG = `<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
   const COMPRESS_SVG = `<svg viewBox="0 0 24 24"><path d="M9 9H4V4M15 9h5V4M9 15H4v5M15 15h5v5"/></svg>`;
 
-  // প্রতি ৬ মিনিট পরপর ১ মিনিট স্লো TV No-Signal বাউন্স
+  // প্রতি ৬ মিনিট পরপর ১ মিনিট ৪ পাশেই একদম শেষ সীমায় TV No-Signal বাউন্স
   const RUHAN_INTERVAL_MS = 360000;
   const RUHAN_DURATION_MS = 60000;
+  const RUHAN_EXIT_MS = 900;
   let ruhanActive = false;
+  let ruhanExitTimer = null;
   let ruhanHideTimer = null;
   let ruhanRafId = null;
   let ruhanLastTs = 0;
-  let ruhanX = 16;
-  let ruhanY = 64;
-  let ruhanVx = 58;
-  let ruhanVy = 42;
+  let ruhanX = 0;
+  let ruhanY = 0;
+  let ruhanVx = 62;
+  let ruhanVy = 48;
+
+  function getRuhanBounds() {
+    const rect = wrapper.getBoundingClientRect();
+    const tagW = ruhanTag.offsetWidth || 196;
+    const tagH = ruhanTag.offsetHeight || 70;
+
+    return {
+      width: rect.width,
+      height: rect.height,
+      tagW,
+      tagH,
+      minX: 0,
+      minY: 0,
+      maxX: Math.max(0, rect.width - tagW),
+      maxY: Math.max(0, rect.height - tagH)
+    };
+  }
+
+  function clampRuhanPosition() {
+    const { minX, minY, maxX, maxY } = getRuhanBounds();
+    ruhanX = Math.max(minX, Math.min(maxX, ruhanX));
+    ruhanY = Math.max(minY, Math.min(maxY, ruhanY));
+    ruhanTag.style.transform = `translate3d(${ruhanX}px, ${ruhanY}px, 0)`;
+  }
 
   function resetRuhanBounceState() {
-    const rect = wrapper.getBoundingClientRect();
-    const tagRect = ruhanTag.getBoundingClientRect();
-    const tagW = tagRect.width || 196;
-    const tagH = tagRect.height || 70;
-    const maxX = Math.max(12, rect.width - tagW - 12);
-    const maxY = Math.max(56, rect.height - tagH - 78);
-
-    ruhanX = Math.min(maxX, 16);
-    ruhanY = Math.min(maxY, Math.max(56, rect.height * 0.18));
-    ruhanVx = Math.abs(ruhanVx) || 58;
-    ruhanVy = Math.abs(ruhanVy) || 42;
+    const { minX, minY, maxX, maxY } = getRuhanBounds();
+    ruhanX = Math.min(maxX, Math.max(minX, 8));
+    ruhanY = Math.min(maxY, Math.max(minY, maxY * 0.25));
+    ruhanVx = Math.abs(ruhanVx) || 62;
+    ruhanVy = Math.abs(ruhanVy) || 48;
     ruhanTag.style.transform = `translate3d(${ruhanX}px, ${ruhanY}px, 0)`;
   }
 
@@ -645,15 +820,7 @@
     const dt = Math.min(0.05, (ts - ruhanLastTs) / 1000);
     ruhanLastTs = ts;
 
-    const rect = wrapper.getBoundingClientRect();
-    const tagRect = ruhanTag.getBoundingClientRect();
-    const tagW = tagRect.width || 196;
-    const tagH = tagRect.height || 70;
-
-    const minX = 12;
-    const minY = 56;
-    const maxX = Math.max(minX, rect.width - tagW - 12);
-    const maxY = Math.max(minY, rect.height - tagH - 78);
+    const { minX, minY, maxX, maxY } = getRuhanBounds();
 
     ruhanX += ruhanVx * dt;
     ruhanY += ruhanVy * dt;
@@ -668,21 +835,41 @@
     ruhanRafId = requestAnimationFrame(stepRuhanBounce);
   }
 
+  function triggerRuhanExit() {
+    clearTimeout(ruhanExitTimer);
+    clearTimeout(ruhanHideTimer);
+    cancelAnimationFrame(ruhanRafId);
+    ruhanActive = false;
+
+    const { width, tagW } = getRuhanBounds();
+    const exitDx = Math.max(240, width - ruhanX + tagW * 0.75);
+    const exitDy = -Math.min(36, Math.max(14, ruhanY * 0.18));
+
+    ruhanTag.style.setProperty("--exit-dx", `${exitDx}px`);
+    ruhanTag.style.setProperty("--exit-dy", `${exitDy}px`);
+
+    ruhanTag.classList.remove("shining");
+    ruhanTag.classList.add("exiting");
+
+    ruhanHideTimer = setTimeout(() => {
+      ruhanTag.classList.remove("visible", "exiting");
+    }, RUHAN_EXIT_MS);
+  }
+
   function startRuhanFor1Min() {
+    clearTimeout(ruhanExitTimer);
+    clearTimeout(ruhanHideTimer);
+    cancelAnimationFrame(ruhanRafId);
+
     ruhanActive = true;
     ruhanLastTs = 0;
-    ruhanTag.classList.add("visible");
+    ruhanTag.classList.remove("exiting");
+    void ruhanTag.offsetWidth;
+    ruhanTag.classList.add("visible", "shining");
     resetRuhanBounceState();
 
-    cancelAnimationFrame(ruhanRafId);
     ruhanRafId = requestAnimationFrame(stepRuhanBounce);
-
-    clearTimeout(ruhanHideTimer);
-    ruhanHideTimer = setTimeout(() => {
-      ruhanActive = false;
-      cancelAnimationFrame(ruhanRafId);
-      ruhanTag.classList.remove("visible");
-    }, RUHAN_DURATION_MS);
+    ruhanExitTimer = setTimeout(triggerRuhanExit, RUHAN_DURATION_MS);
   }
 
   startRuhanFor1Min();
@@ -1050,15 +1237,15 @@
 
   document.addEventListener("fullscreenchange", () => {
     updateFullscreenIcon();
-    setTimeout(updateTimeAndBar, 80);
+    setTimeout(() => { updateTimeAndBar(); clampRuhanPosition(); }, 80);
     if (!isFullscreenActive() && screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
   });
   document.addEventListener("webkitfullscreenchange", () => {
     updateFullscreenIcon();
-    setTimeout(updateTimeAndBar, 80);
+    setTimeout(() => { updateTimeAndBar(); clampRuhanPosition(); }, 80);
     if (!isFullscreenActive() && screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
   });
-  window.addEventListener("resize", updateTimeAndBar);
+  window.addEventListener("resize", () => { updateTimeAndBar(); clampRuhanPosition(); });
 
   document.addEventListener("keydown", (e) => {
     if (e.code === "Space" || e.key === "k" || e.key === "K") { e.preventDefault(); togglePlayPauseWithSound(); }
